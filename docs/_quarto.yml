@@ -1,5 +1,12 @@
 project:
   type: atelier
+  # Generates changelog.qmd from CHANGELOG.md and _atelier-version.yml from
+  # CITATION.cff, and removes both afterwards.
+  # The leading ./ is required; a bare name fails to spawn. The scripts live in
+  # _scripts/, whose leading underscore keeps Quarto from treating it as
+  # content.
+  pre-render: ./_scripts/pre-render.sh
+  post-render: ./_scripts/post-render.sh
   resources:
     # Published verbatim so `curl -fsSL .../install.sh | bash` works.
     - install.sh
@@ -18,16 +25,13 @@ project:
 website:
   title: "Oboro"
   description: "An anonymisation layer between your files and a language model."
-  # No trailing slash: Quarto builds the social image URL by concatenating this
-  # with the leading-slash `image` path below, without normalising, so a
-  # trailing slash would yield `/oboro//assets/...`.
   site-url: &site-url https://m.canouil.dev/oboro
   repo-url: "https://github.com/mcanouil/oboro"
   repo-subdir: docs
   favicon: favicon.ico
-  # The leading slash marks a project-relative path, which Quarto resolves
-  # against `site-url` and measures to fill the image width and height tags.
-  image: /assets/social/og-image.png
+  # The path is project-relative, which Quarto resolves against `site-url` and
+  # measures to fill the image width and height tags.
+  image: assets/social/og-image.png
   image-alt: "The Oboro social card: on a dark slate field faintly printed with a page of document text, the name Oboro above a gold rule, then two substitutions, 'Marie Lefevre' and '06 12 34 56 78', each joined by a double-headed gold arrow to a gold-outlined placeholder, '[[PERSON_1]]' and '[[PHONE_1]]', above the line 'An anonymisation layer between your files and a language model.'"
   navbar:
     title: "Oboro"
@@ -77,6 +81,12 @@ website:
     right: |
       Licence: [MIT](https://github.com/mcanouil/oboro?tab=MIT-1-ov-file#readme).
 
+# Sets `extensions.atelier.version`, the version atelier shows beside the site
+# title. _scripts/pre-render.sh writes the file from CITATION.cff, and
+# _scripts/post-render.sh removes it.
+metadata-files:
+  - _atelier-version.yml
+
 brand: _brand.yml
 
 format:
@@ -86,23 +96,15 @@ format:
   atelier-html:
     # Both lists are written out because a YAML anchor shared between them is
     # rejected by the schema check. The extension stylesheet is applied first,
-    # so this one wins the cascade and can use its `body-mix()` and the
-    # `$brand-*` variables generated from `_brand.yml`.
+    # so this one wins the cascade and can use its `body-mix()`. `brand` is not
+    # repeated: atelier already places it before this sheet.
     theme:
       light:
-        - brand
         - assets/theme.scss
       dark:
-        - brand
         - assets/theme.scss
     include-after-body:
       - file: assets/scripts/placeholders.html
-
-filters:
-  - at: pre-quarto
-    path: code-window
-  - at: post-quarto
-    path: gitlink
 
 extensions:
   # Quarto keeps the `website` block out of the metadata it hands to Lua
@@ -116,8 +118,7 @@ extensions:
     manifest: site.webmanifest
     # `theme-color` is deliberately absent: atelier falls back per scheme to the
     # brand background, which is the colour the page is painted with and so the
-    # tint the browser UI should take. Setting it here would only restate
-    # `mist` and `nightfall` from `_brand.yml`.
+    # tint the browser UI should take.
   gitlink:
     # Widget only: the platform and repository come from `website.repo-url`,
     # and in-text reference rewriting stays off.
