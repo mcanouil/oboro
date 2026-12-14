@@ -82,9 +82,12 @@ $line-height-base: 1.65;
 
   // The accent of the preset, kept for the placeholder mark and the warning
   // callouts rather than spent on chrome.
-  --oboro-moon: #{$primary};
-  --oboro-moon-mark: #{$primary};
-  --oboro-moon-soft: #{rgba($primary, 0.14)};
+  // Atelier 0.17 sets `$primary` to the darker base accent of the terminal
+  // preset, which falls under 4.5:1 on the active contents entry. The page
+  // tokens keep the light accent that the preset gives for text.
+  --oboro-moon: var(--kit-accent-text);
+  --oboro-moon-mark: var(--kit-accent-high);
+  --oboro-moon-soft: color-mix(in srgb, var(--kit-accent-text) 14%, transparent);
 }
 
 // ===========================================================================
